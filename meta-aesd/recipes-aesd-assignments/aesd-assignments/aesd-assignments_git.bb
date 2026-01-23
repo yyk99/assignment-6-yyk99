@@ -4,12 +4,12 @@ LIC_FILES_CHKSUM = "file://${COMMON_LICENSE_DIR}/MIT;md5=0835ade698e0bcf8506ecda
 
 # TODO: Set this  with the path to your assignments rep.  Use ssh protocol and see lecture notes
 # about how to setup ssh-agent for passwordless access
-#SRC_URI = "git@github.com:yyk99/assignment-3-yyk99.git;protocol=ssh;branch=master"
-SRC_URI = "https://github.com/yyk99/assignment-3-yyk99;protocol=https;branch=master"
+SRC_URI = "git://git@github.com/yyk99/assignment-3-yyk99.git;protocol=ssh;branch=main"
+SRC_URI[sha256sum] = "fc2a6916b1a3c63023a35eba28269f412083e325e9f8707a2b7d9a33eded3003"
 
 PV = "1.0+git${SRCPV}"
 # TODO: set to reference a specific commit hash in your assignment repo
-SRCREV = "9bc36c35bd9173023ea5d9a6a3b5f6ec9b9a723c"
+SRCREV = "07faf084e0eff3e5be06819c90acb181d7a58d62"
 
 # This sets your staging directory based on WORKDIR, where WORKDIR is defined at
 # https://docs.yoctoproject.org/ref-manual/variables.html?highlight=workdir#term-WORKDIR
@@ -23,6 +23,11 @@ FILES:${PN} += "${bindir}/aesdsocket"
 # TODO: customize these as necessary for any libraries you need for your application
 # (and remove comment)
 #TARGET_LDFLAGS += "-pthread -lrt"
+
+inherit update-rc.d
+
+INITSCRIPT_PACKAGES = "${PN}"
+INITSCRIPT_NAME:${PN} = "aesdsocket-start-stop"
 
 do_configure () {
 	:
@@ -42,4 +47,6 @@ do_install () {
 	# See example at https://github.com/cu-ecen-aeld/ecen5013-yocto/blob/ecen5013-hello-world/meta-ecen5013/recipes-ecen5013/ecen5013-hello-world/ecen5013-hello-world_git.bb
 	install -d ${D}${bindir}
 	install -m 0755 ${S}/aesdsocket ${D}${bindir}/
+	install -d ${D}${sysconfdir}/init.d
+	install -m 0755 ${S}/aesdsocket-start-stop ${D}${sysconfdir}/init.d
 }
